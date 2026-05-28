@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mbti 궁금하쥐~ 테스트 해야겠쥐~멍충멍충~</title>
+    <style>
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h2 { color: #333; font-size: 20px; margin-bottom: 20px; }
+        p { color: #666; font-size: 15px; margin-bottom: 30px; line-height: 1.5; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover { background-color: #45a049; }
+        .btn-danger { background-color: #ff4757; }
+        .btn-danger:hover { background-color: #ff6b81; }
+        #result-box {
+            font-size: 32px;
+            font-weight: 900;
+            color: #2ed573;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    </div>
+
+<script>
+    // 상태 저장용 변수
+    let step = 1;
+    let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, P: 0, J: 0 };
+    let startTime = 0;
+
+    const app = document.getElementById('app');
+
+    // 화면 렌더링 함수
+    function render() {
+        // [1단계] 설명 스킵 (S/N, P/J)
+        // 요구사항: if 구문 활용
+        if (step === 1) {
+            app.innerHTML = `
+                <h2>🐭 mbti 궁금하쥐~ 테스트 해야겠쥐~ 🐭</h2>
+                <p>본 테스트는 칼 융의 심리유형론을 바탕으로 만들어진 자기보고식 성격 유형 검사이며 어쩌구 저쩌구...</p>
+                <button class="btn" onclick="answer('skip')">아 길어; 걍 설명 건너뛰기</button>
+                <button class="btn" onclick="answer('read')">계속 꼼꼼히 읽어보기</button>
+            `;
+        } 
+        // [2단계] 익명 채팅방 (I/E)
+        else if (step === 2) {
+            app.innerHTML = `
+                <h2>[시스템] 현재 접속 중인 사용자 4명</h2>
+                <p>익명 채팅방이 활성화되었습니다.<br>입장하시겠습니까?</p>
+                <button class="btn" onclick="answer('enter')">바로 입장한다</button>
+                <button class="btn" onclick="answer('observe')">밖에서 좀 관찰하다 들어간다</button>
+            `;
+        } 
+        // [3단계] 절대로 누르지 마세요 (P/J, S/N)
+        // 요구사항: time 모듈 대체 (JS Date 객체 활용)
+        else if (step === 3) {
+            app.innerHTML = `
+                <h2>⚠ 경 고 ⚠</h2>
+                <p>절대로 아래 버튼을 누르지 마세요.<br>(5초 대기...)</p>
+                <button class="btn btn-danger" onclick="checkTime()">누르지 마시오</button>
+            `;
+            startTime = Date.now(); // 화면이 켜진 시간 기록
+        } 
+        // [4단계] 구조 보트 딜레마 (T/F)
+        else if (step === 4) {
+            app.innerHTML = `
+                <h2>구조 보트 딜레마</h2>
+                <p>구조 보트에 딱 한 명만 더 탈 수 있습니다.<br>(본인은 이미 안전 보장됨)</p>
+                <button class="btn" onclick="answer('baby')">아기</button>
+                <button class="btn" onclick="answer('jaeyong')">이재용</button>
+            `;
+        }
+        // [5단계] 영화 리뷰 (S/N)
+        else if (step === 5) {
+            app.innerHTML = `
+                <h2>영화 리뷰 게시판</h2>
+                <p>어떤 영화 리뷰에 '좋아요'를 누르시겠습니까?</p>
+                <button class="btn" onclick="answer('detail')">❤️ 길고 상세하게 스토리와 연출을 설명한 리뷰</button>
+                <button class="btn" onclick="answer('abstract')">❤️ 추상적이고 철학적인 의미를 담아낸 리뷰</button>
+            `;
+        }
+        // [6단계] 결과 공유 (I/E)
+        else if (step === 6) {
+            app.innerHTML = `
+                <h2>모든 테스트 완료!</h2>
+                <p>내 결과를 어떻게 하시겠습니까?</p>
+                <button class="btn" onclick="answer('share')">내 결과를 동네방네 공유하기</button>
+                <button class="btn" onclick="answer('alone')">나만 조용히 결과 확인하기</button>
+            `;
+        }
+        // [7단계] 결과 출력
+        else if (step === 7) {
+            // 요구사항: while 구문 활용 (로딩 텍스트 생성용)
+            let loadingText = "";
+            let count = 0;
+            while (count < 3) {
+                loadingText += "분석중... ";
+                count++;
+            }
+
+            // 요구사항: if 구문 활용 (최종 MBTI 계산)
+            let mbti = "";
+            mbti += (scores.E >= scores.I) ? "E" : "I";
+            mbti += (scores.N >= scores.S) ? "N" : "S";
+            mbti += (scores.T >= scores.F) ? "T" : "F";
+            mbti += (scores.P >= scores.J) ? "P" : "J";
+
+            app.innerHTML = `
+                <h2>${loadingText}완료!</h2>
+                <p>당신의 꾸밈없는 진짜 무의식 MBTI는...</p>
+                <div id="result-box">${mbti}</div>
+                <p>추구미로 꾸며진 모습이 아닌,<br>당신의 진실된 성향입니다!</p>
+                <button class="btn" onclick="location.reload()">테스트 다시 하기</button>
+            `;
+        }
+    }
+
+    // 답변 처리 함수
+    function answer(choice) {
+        if (choice === 'skip') { scores.N++; scores.P++; }
+        else if (choice === 'read') { scores.S++; scores.J++; }
+        else if (choice === 'enter') { scores.E++; }
+        else if (choice === 'observe') { scores.I++; }
+        else if (choice === 'baby') { scores.F++; }
+        else if (choice === 'jaeyong') { scores.T++; }
+        else if (choice === 'detail') { scores.S++; }
+        else if (choice === 'abstract') { scores.N++; }
+        else if (choice === 'share') { scores.E++; }
+        else if (choice === 'alone') { scores.I++; }
+        
+        step++;
+        render();
+    }
+
+    // 타이머 체크 함수 (3단계 전용)
+    function checkTime() {
+        let reactionTime = (Date.now() - startTime) / 1000; // 초 단위 변환
+        
+        if (reactionTime < 3) {
+            // 3초도 안돼서 눌렀다면
+            scores.N++; 
+            scores.P++;
+            alert("앗! 3초도 안 지났는데 결국 참지 못하고 누르셨군요! (호기심 발동)");
+        } else {
+            // 3초 이상 버텼다면
+            scores.S++; 
+            scores.J++;
+            alert("잘 참으셨습니다. 지시를 꽤 잘 따르시는군요!");
+        }
+        
+        step++;
+        render();
+    }
+
+    // 첫 화면 렌더링
+    render();
+</script>
+
+</body>
+</html>
